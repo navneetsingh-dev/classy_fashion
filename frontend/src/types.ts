@@ -1,3 +1,11 @@
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  sizeLabel: string;
+  stockQty: number;
+  priceOverride?: number | null;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -9,6 +17,7 @@ export interface Product {
   fabric: string;
   inStock: boolean;
   isFeatured?: boolean;
+  variants?: ProductVariant[];
 }
 
 export interface CartItem {

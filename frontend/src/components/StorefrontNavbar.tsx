@@ -84,7 +84,7 @@ export const StorefrontNavbar = ({
               )}
             </div>
             <span className="text-xs font-medium tracking-wider hidden sm:inline">
-              Bag {cartTotal > 0 ? `($${cartTotal.toLocaleString()})` : ''}
+              Bag {cartTotal > 0 ? `(₹${cartTotal.toLocaleString("en-IN")})` : ''}
             </span>
           </button>
         </div>

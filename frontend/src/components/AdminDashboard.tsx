@@ -27,7 +27,6 @@ export const AdminDashboard = () => {
     resetAllDiscounts,
     toggleStock,
     deleteProduct,
-    resetCatalog,
     activityLogs,
     lastUpdatedProductId,
     activeSaleNotice,
@@ -276,12 +275,7 @@ export const AdminDashboard = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              <button
-                onClick={resetCatalog}
-                className="text-[11px] text-stone-600 hover:text-stone-800 underline underline-offset-2"
-              >
-                Reset catalog to default
-              </button>
+
             </div>
           </div>
         </div>

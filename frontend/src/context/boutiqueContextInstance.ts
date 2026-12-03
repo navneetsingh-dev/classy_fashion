@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 import type { User } from '@supabase/supabase-js';
-import type { Product, CartItem, ActivityLog, ViewMode, MobileView } from '../types';
+import type { Product, CartItem, ActivityLog } from '../types';
 
 export interface ToastInfo {
   id: string;
@@ -8,8 +8,22 @@ export interface ToastInfo {
   type: 'success' | 'info' | 'sale';
 }
 
-export interface NewProductInput extends Omit<Product, 'id' | 'variants'> {
-  sizes?: { sizeLabel: string; stockQty: number; priceOverride?: number | null }[];
+export interface NewProductSizeInput {
+  sizeLabel: string;
+  stockQty: number;
+  priceOverride?: number | null;
+}
+
+export interface NewProductInput {
+  name: string;
+  basePrice: number;
+  discountPercentage: number;
+  category: string;
+  imageUrl: string;
+  inStock: boolean;
+  description?: string;
+  fabric?: string;
+  sizes?: NewProductSizeInput[];
 }
 
 export interface BoutiqueContextType {
@@ -18,26 +32,23 @@ export interface BoutiqueContextType {
   cart: CartItem[];
   isCartOpen: boolean;
   activityLogs: ActivityLog[];
-  viewMode: ViewMode;
-  mobileView: MobileView;
+  viewMode: 'split' | 'storefront' | 'admin';
+  mobileView: 'storefront' | 'admin';
   lastUpdatedProductId: string | null;
   activeSaleNotice: string | null;
   toasts: ToastInfo[];
-
-  // Owner Auth State
   user: User | null;
   isAuthLoading: boolean;
+  wishlist: string[];
+  toggleWishlist: (productId: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signInOwner: (email: string, password: string) => Promise<{ error: string | null }>;
   signOutOwner: () => Promise<void>;
-
-  // Calculations
   cartCount: number;
   cartTotal: number;
   cartOriginalTotal: number;
   cartSavings: number;
   activeDiscountCount: number;
-
-  // Product & Admin Operations (Supabase-backed)
   updateBasePrice: (id: string, newPrice: number) => Promise<void>;
   updateDiscount: (id: string, discountPercentage: number) => Promise<void>;
   applyStorewideDiscount: (discountPercentage: number) => Promise<void>;
@@ -45,20 +56,16 @@ export interface BoutiqueContextType {
   toggleStock: (id: string) => Promise<void>;
   updateVariantStock: (variantId: string, stockQty: number) => Promise<void>;
   uploadProductImage: (file: File) => Promise<string>;
-  addProduct: (product: NewProductInput) => Promise<void>;
+  addProduct: (productData: NewProductInput) => Promise<void>;
   deleteProduct: (id: string) => Promise<void>;
   refreshProducts: () => Promise<void>;
-
-  // Cart Operations
   addToCart: (product: Product, size?: string) => void;
   removeFromCart: (productId: string, size: string) => void;
   updateCartQuantity: (productId: string, size: string, quantity: number) => void;
   clearCart: () => void;
   setIsCartOpen: (open: boolean) => void;
-
-  // UI View Controls
-  setViewMode: (mode: ViewMode) => void;
-  setMobileView: (view: MobileView) => void;
+  setViewMode: (mode: 'split' | 'storefront' | 'admin') => void;
+  setMobileView: (view: 'storefront' | 'admin') => void;
   showToast: (message: string, type?: 'success' | 'info' | 'sale') => void;
   dismissToast: (id: string) => void;
 }

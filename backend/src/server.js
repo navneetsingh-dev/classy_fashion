@@ -7,7 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const {
   PORT = 4000,
-  FRONTEND_ORIGIN = 'http://localhost:5173',
+  FRONTEND_ORIGIN = 'http://localhost:5173,https://voidwings.me,https://www.voidwings.me',
   RAZORPAY_KEY_ID = '',
   RAZORPAY_KEY_SECRET = '',
   RAZORPAY_WEBHOOK_SECRET = '',
@@ -160,7 +160,8 @@ app.post('/api/create-order', async (req, res) => {
         });
       }
 
-      const unitBase = variant?.price_override != null ? Number(variant.price_override) : Number(prod.base_price);
+      const unitBase =
+        variant?.price_override != null ? Number(variant.price_override) : Number(prod.base_price);
       const discount = Number(prod.discount_percentage) || 0;
       const unitFinal = Math.max(1, Math.round(unitBase * (1 - discount / 100)));
 

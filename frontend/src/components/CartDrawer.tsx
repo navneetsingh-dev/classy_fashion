@@ -13,6 +13,7 @@ import {
   ArrowLeft,
   Sparkles,
   Smartphone,
+  MessageCircle,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -49,6 +50,7 @@ declare global {
 }
 
 const PAYMENT_API_URL = (import.meta.env.VITE_PAYMENT_API_URL as string) || 'http://localhost:4000';
+const BOUTIQUE_WHATSAPP_NUMBER = '919794931578';
 
 export const CartDrawer = () => {
   const {
@@ -158,7 +160,6 @@ export const CartDrawer = () => {
         throw new Error(orderData.error || 'Unable to start UPI payment');
       }
 
-      // If Razorpay keys are not set yet on backend, complete via Demo UPI verification
       if (orderData.demoMode || !window.Razorpay) {
         await verifyOrderOnServer({
           razorpay_order_id: orderData.razorpayOrderId,
@@ -174,7 +175,7 @@ export const CartDrawer = () => {
         amount: orderData.amountPaise,
         currency: orderData.currency || 'INR',
         name: 'Classy Fashion Boutique',
-        description: `Order (₹{cart.length} ${cart.length === 1 ? 'item' : 'items'})`,
+        description: `Order (${cart.length} ${cart.length === 1 ? 'item' : 'items'})`,
         order_id: orderData.razorpayOrderId,
         prefill: {
           name: customerName.trim(),
@@ -218,6 +219,20 @@ export const CartDrawer = () => {
     setStep('bag');
     setIsCartOpen(false);
   };
+
+  const whatsappTrackingUrl = confirmedOrder
+    ? `https://wa.me/${BOUTIQUE_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        [
+          'Hello Classy Fashion Boutique, I would like a status/tracking update on my order:',
+          `• Order ID: ${confirmedOrder.orderId.slice(0, 8).toUpperCase()}`,
+          `• Payment Ref: ${confirmedOrder.paymentId}`,
+          `• Amount Paid: ₹${confirmedOrder.totalPaid.toLocaleString('en-IN')}`,
+          `• Name: ${customerName.trim()}`,
+          `• Phone: ${customerPhone.trim()}`,
+          `• Address: ${shippingAddress.trim()}`,
+        ].join('\n')
+      )}`
+    : `https://wa.me/${BOUTIQUE_WHATSAPP_NUMBER}`;
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -291,6 +306,17 @@ export const CartDrawer = () => {
                     </div>
                   )}
                 </div>
+
+                <a
+                  href={whatsappTrackingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 bg-emerald-700 hover:bg-emerald-600 text-white text-xs uppercase tracking-widest font-semibold transition-colors flex items-center justify-center gap-2 rounded"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Track Order on WhatsApp</span>
+                </a>
+
                 <button
                   type="button"
                   onClick={handleFinishOrder}
@@ -492,7 +518,7 @@ export const CartDrawer = () => {
                 <div className="pt-2 border-t border-stone-200 flex justify-between text-sm font-semibold text-stone-900">
                   <span>Total Payable</span>
                   <span className="font-serif text-base">
-                    ₹${cartTotal.toLocaleString('en-IN')}
+                    ₹{cartTotal.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -517,7 +543,7 @@ export const CartDrawer = () => {
                   <span>
                     {isProcessing
                       ? 'Initiating UPI Payment...'
-                      : `Pay ₹${cartTotal.toLocaleString("en-IN")} via UPI`}
+                      : `Pay ₹${cartTotal.toLocaleString('en-IN')} via UPI`}
                   </span>
                 </button>
               )}

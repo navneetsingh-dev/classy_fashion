@@ -27,6 +27,16 @@ interface DbProduct {
   product_variants?: DbProductVariant[];
 }
 
+interface DbCartRow {
+  product_id: string;
+  size: string;
+  quantity: number;
+}
+
+interface DbWishlistRow {
+  product_id: string;
+}
+
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'];
 
 const mapDbProduct = (row: DbProduct): Product => {
@@ -66,6 +76,7 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
   const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(true);
   const [user, setUser] = useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
+  const [wishlist, setWishlist] = useState<string[]>([]);
 
   const [rawCart, setRawCart] = useState<RawCartItem[]>(() => {
     try {
@@ -112,6 +123,33 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  // Sync signed-in customer's cart & wishlist from Supabase
+  const syncUserCustomerData = useCallback(async (userId: string) => {
+    const [{ data: dbCart }, { data: dbWishlist }] = await Promise.all([
+      supabase
+        .from('customer_cart_items')
+        .select('product_id, size, quantity')
+        .eq('user_id', userId),
+      supabase
+        .from('customer_wishlist')
+        .select('product_id')
+        .eq('user_id', userId),
+    ]);
+
+    if (dbWishlist) {
+      setWishlist((dbWishlist as DbWishlistRow[]).map((row) => row.product_id));
+    }
+
+    if (dbCart && dbCart.length > 0) {
+      const mappedCart: RawCartItem[] = (dbCart as DbCartRow[]).map((row) => ({
+        productId: row.product_id,
+        size: row.size,
+        quantity: row.quantity,
+      }));
+      setRawCart(mappedCart);
+    }
   }, []);
 
   // Fetch products + joined product_variants from Supabase
@@ -162,22 +200,44 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [refreshProducts]);
 
-  // Supabase Owner Session Listener
+  // Supabase Auth Session Listener
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
       setIsAuthLoading(false);
+      if (currentUser) {
+        syncUserCustomerData(currentUser.id);
+      }
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
       setIsAuthLoading(false);
+      if (currentUser) {
+        syncUserCustomerData(currentUser.id);
+      } else {
+        setWishlist([]);
+      }
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [syncUserCustomerData]);
+
+  const signInWithGoogle = useCallback(async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+      },
+    });
+    if (error) {
+      showToast(`Google sign-in failed: ${error.message}`, 'info');
+    }
+  }, [showToast]);
 
   const signInOwner = useCallback(
     async (email: string, password: string) => {
@@ -185,7 +245,7 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
       if (error) {
         return { error: error.message };
       }
-      addLog(`Owner signed in (₹{email})`, 'system');
+      addLog(`Owner signed in (${email})`, 'system');
       showToast('Owner dashboard unlocked', 'success');
       return { error: null };
     },
@@ -196,9 +256,39 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
     await supabase.auth.signOut();
     setViewMode('storefront');
     setMobileView('storefront');
-    addLog('Owner signed out', 'system');
-    showToast('Signed out of admin mode', 'info');
+    addLog('Signed out', 'system');
+    showToast('Signed out', 'info');
   }, [addLog, showToast]);
+
+  // Toggle wishlist item and sync with Supabase when signed in
+  const toggleWishlist = useCallback(
+    async (productId: string) => {
+      const exists = wishlist.includes(productId);
+      setWishlist((prev) =>
+        exists ? prev.filter((id) => id !== productId) : [...prev, productId]
+      );
+
+      if (!user) {
+        showToast(exists ? 'Removed from saved items' : 'Saved to wishlist', 'info');
+        return;
+      }
+
+      if (exists) {
+        await supabase
+          .from('customer_wishlist')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('product_id', productId);
+        showToast('Removed from saved items', 'info');
+      } else {
+        await supabase
+          .from('customer_wishlist')
+          .upsert({ user_id: user.id, product_id: productId }, { onConflict: 'user_id,product_id' });
+        showToast('Saved to wishlist', 'success');
+      }
+    },
+    [wishlist, user, showToast]
+  );
 
   // Derive cart items dynamically from rawCart and current live products
   const cart: CartItem[] = useMemo(() => {
@@ -408,7 +498,7 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
         showToast(`Product added, but sizes failed: ${variantError.message}`, 'info');
       }
 
-      addLog(`Added new outfit: "${productData.name}" (₹${productData.basePrice})`, 'product');
+      addLog(`Added new outfit: "${productData.name}" (₹${productData.basePrice.toLocaleString('en-IN')})`, 'product');
       showToast(`Added "${productData.name}" to live catalog`, 'success');
       await refreshProducts();
     },
@@ -433,7 +523,7 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
     [products, addLog, showToast]
   );
 
-  // Cart Operations
+  // Cart Operations + Supabase sync when signed in
   const addToCart = useCallback(
     (product: Product, size?: string) => {
       const firstAvailable = product.variants?.find((v) => v.stockQty > 0)?.sizeLabel;
@@ -443,26 +533,55 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
         const existingIndex = prev.findIndex(
           (item) => item.productId === product.id && item.size === chosenSize
         );
+        const nextQty = existingIndex > -1 ? prev[existingIndex].quantity + 1 : 1;
+
+        if (user) {
+          supabase
+            .from('customer_cart_items')
+            .upsert(
+              {
+                user_id: user.id,
+                product_id: product.id,
+                size: chosenSize,
+                quantity: nextQty,
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: 'user_id,product_id,size' }
+            )
+            .then(() => {});
+        }
+
         if (existingIndex > -1) {
           const updated = [...prev];
-          updated[existingIndex] = {
-            ...updated[existingIndex],
-            quantity: updated[existingIndex].quantity + 1,
-          };
+          updated[existingIndex] = { ...updated[existingIndex], quantity: nextQty };
           return updated;
         }
         return [...prev, { productId: product.id, quantity: 1, size: chosenSize }];
       });
-      showToast(`Added "${product.name}" (₹{chosenSize}) to bag`, 'success');
+
+      showToast(`Added "${product.name}" (${chosenSize}) to bag`, 'success');
     },
-    [showToast]
+    [user, showToast]
   );
 
-  const removeFromCart = useCallback((productId: string, size: string) => {
-    setRawCart((prev) =>
-      prev.filter((item) => !(item.productId === productId && item.size === size))
-    );
-  }, []);
+  const removeFromCart = useCallback(
+    (productId: string, size: string) => {
+      setRawCart((prev) =>
+        prev.filter((item) => !(item.productId === productId && item.size === size))
+      );
+
+      if (user) {
+        supabase
+          .from('customer_cart_items')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('product_id', productId)
+          .eq('size', size)
+          .then(() => {});
+      }
+    },
+    [user]
+  );
 
   const updateCartQuantity = useCallback(
     (productId: string, size: string, quantity: number) => {
@@ -470,21 +589,42 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
         removeFromCart(productId, size);
         return;
       }
+
       setRawCart((prev) =>
-        prev.map((item) => {
-          if (item.productId === productId && item.size === size) {
-            return { ...item, quantity };
-          }
-          return item;
-        })
+        prev.map((item) =>
+          item.productId === productId && item.size === size ? { ...item, quantity } : item
+        )
       );
+
+      if (user) {
+        supabase
+          .from('customer_cart_items')
+          .upsert(
+            {
+              user_id: user.id,
+              product_id: productId,
+              size,
+              quantity,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'user_id,product_id,size' }
+          )
+          .then(() => {});
+      }
     },
-    [removeFromCart]
+    [removeFromCart, user]
   );
 
   const clearCart = useCallback(() => {
     setRawCart([]);
-  }, []);
+    if (user) {
+      supabase
+        .from('customer_cart_items')
+        .delete()
+        .eq('user_id', user.id)
+        .then(() => {});
+    }
+  }, [user]);
 
   // Calculated totals (using variant priceOverride if present)
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
@@ -521,6 +661,9 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
         toasts,
         user,
         isAuthLoading,
+        wishlist,
+        toggleWishlist,
+        signInWithGoogle,
         signInOwner,
         signOutOwner,
         cartCount,

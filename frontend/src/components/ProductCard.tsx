@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Check, ShoppingBag, Sparkles } from 'lucide-react';
+import { Check, ShoppingBag, Sparkles, Heart } from 'lucide-react';
 import type { Product } from '../types';
 import { useBoutique } from '../context';
 import { calculateDiscountedPrice } from '../utils/pricing';
@@ -7,7 +7,7 @@ import { calculateDiscountedPrice } from '../utils/pricing';
 const FALLBACK_SIZES = ['S', 'M', 'L', 'XL'];
 
 export const ProductCard = ({ product }: { product: Product }) => {
-  const { addToCart, lastUpdatedProductId } = useBoutique();
+  const { addToCart, lastUpdatedProductId, wishlist, toggleWishlist } = useBoutique();
 
   const sizeOptions = useMemo(() => {
     if (product.variants && product.variants.length > 0) {
@@ -43,6 +43,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
   const hasDiscount = product.discountPercentage > 0;
   const discountedPrice = calculateDiscountedPrice(effectiveBasePrice, product.discountPercentage);
   const isRecentlyUpdated = lastUpdatedProductId === product.id;
+  const isWishlisted = wishlist.includes(product.id);
 
   const isSizeAvailable = (activeVariant?.stockQty ?? 0) > 0;
   const canPurchase = product.inStock && isSizeAvailable;
@@ -63,7 +64,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
       }`}
     >
       {isRecentlyUpdated && (
-        <div className="absolute top-3 right-3 z-20 bg-stone-900 text-amber-300 text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md animate-bounce">
+        <div className="absolute top-3 left-3 z-20 bg-stone-900 text-amber-300 text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full flex items-center gap-1 shadow-md animate-bounce">
           <Sparkles className="w-3 h-3 text-amber-400" />
           <span>Live Sync Updated</span>
         </div>
@@ -86,7 +87,22 @@ export const ProductCard = ({ product }: { product: Product }) => {
           </div>
         )}
 
-        {hasDiscount && (
+        {/* Wishlist Heart Toggle */}
+        <button
+          type="button"
+          onClick={() => toggleWishlist(product.id)}
+          className="absolute top-3 right-3 z-20 p-2 rounded-full bg-white/90 hover:bg-white text-stone-700 shadow-sm border border-stone-200/80 transition-transform active:scale-90"
+          aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+          title={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+        >
+          <Heart
+            className={`w-4 h-4 transition-colors ${
+              isWishlisted ? 'fill-rose-600 text-rose-600' : 'text-stone-600 hover:text-rose-600'
+            }`}
+          />
+        </button>
+
+        {hasDiscount && !isRecentlyUpdated && (
           <div className="absolute top-3 left-3 z-10">
             <span className="inline-flex items-center px-2.5 py-1 bg-stone-900 text-amber-300 text-[11px] font-medium tracking-wider uppercase shadow">
               -{product.discountPercentage}% OFF

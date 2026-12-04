@@ -112,7 +112,7 @@ export const DualViewLayout = () => {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <span className="font-serif text-sm tracking-[0.2em] font-semibold text-white uppercase">
-                Classy Tailors
+                VoidWings
               </span>
               <span className="text-[10px] text-stone-400 font-mono">
                 [Real-Time Dual-View Architecture]

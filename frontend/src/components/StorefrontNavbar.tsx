@@ -63,7 +63,7 @@ export const StorefrontNavbar = ({
         {/* Brand Logo */}
         <div className="flex flex-col">
           <span className="font-serif text-xl sm:text-2xl tracking-[0.2em] font-semibold text-stone-900 uppercase">
-            Classy Tailors
+            VoidWings
           </span>
           <span className="text-[9px] tracking-[0.35em] text-stone-600 uppercase font-sans">
             Haute Couture • Bespoke Atelier

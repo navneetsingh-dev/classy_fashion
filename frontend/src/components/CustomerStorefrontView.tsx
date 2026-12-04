@@ -57,7 +57,7 @@ export const CustomerStorefrontView = () => {
             Master Craftsmanship Without Compromise
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 max-w-xl mx-auto leading-relaxed mb-8">
-            Every garment from Classy Tailors undergoes over 40 hours of rigorous hand-tailoring. 
+            Every garment from VoidWings undergoes over 40 hours of rigorous hand-tailoring. 
             From floating horsehair canvas to mother-of-pearl hardware, we redefine quiet luxury.
           </p>
 
@@ -91,20 +91,17 @@ export const CustomerStorefrontView = () => {
       <footer className="bg-white py-8 px-4 sm:px-6 text-stone-500 text-xs mt-auto">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-stone-100 pb-6 mb-6">
           <div>
-            <p className="font-serif text-sm tracking-widest text-stone-900 uppercase font-medium">Classy Tailors</p>
-            <p className="text-[11px] text-stone-600 mt-0.5">London • Milan • New York • Paris</p>
+            <p className="font-serif text-sm tracking-widest text-stone-900 uppercase font-medium">VoidWings</p>
           </div>
           <div className="flex items-center gap-2 text-stone-600 text-xs">
             <Mail className="w-3.5 h-3.5" />
-            <span>concierge@classytailors.com</span>
+            <span>classyfashion109@gmail.com</span>
           </div>
         </div>
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-600">
-          <p>© 2026 Classy Tailors Bespoke Atelier Ltd. All rights reserved.</p>
+          <p>© 2026 VoidWings Bespoke Atelier Ltd. All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <span>Client Privacy</span>
             <span>Atelier Terms</span>
-            <span>Bespoke Protocol</span>
           </div>
         </div>
       </footer>

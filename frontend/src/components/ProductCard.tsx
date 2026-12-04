@@ -83,7 +83,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
 
         {!imageLoaded && (
           <div className="absolute inset-0 flex items-center justify-center bg-stone-100 text-stone-400 text-xs font-serif">
-            Classy Fashion
+            VoidWings
           </div>
         )}
 

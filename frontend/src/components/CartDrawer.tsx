@@ -174,7 +174,7 @@ export const CartDrawer = () => {
         key: orderData.keyId,
         amount: orderData.amountPaise,
         currency: orderData.currency || 'INR',
-        name: 'Classy Fashion Boutique',
+        name: 'VoidWings Atelier',
         description: `Order (${cart.length} ${cart.length === 1 ? 'item' : 'items'})`,
         order_id: orderData.razorpayOrderId,
         prefill: {
@@ -223,7 +223,7 @@ export const CartDrawer = () => {
   const whatsappTrackingUrl = confirmedOrder
     ? `https://wa.me/${BOUTIQUE_WHATSAPP_NUMBER}?text=${encodeURIComponent(
         [
-          'Hello Classy Fashion Boutique, I would like a status/tracking update on my order:',
+          'Hello VoidWings Atelier, I would like a status/tracking update on my order:',
           `• Order ID: ${confirmedOrder.orderId.slice(0, 8).toUpperCase()}`,
           `• Payment Ref: ${confirmedOrder.paymentId}`,
           `• Amount Paid: ₹${confirmedOrder.totalPaid.toLocaleString('en-IN')}`,
@@ -261,7 +261,7 @@ export const CartDrawer = () => {
               )}
               <ShoppingBag className="w-4 h-4 text-stone-800" />
               <h2 className="font-serif text-lg font-medium text-stone-900 tracking-wide">
-                {step === 'details' ? 'Delivery & UPI Payment' : 'Boutique Shopping Bag'}
+                {step === 'details' ? 'Delivery & UPI Payment' : 'Atelier Shopping Bag'}
               </h2>
             </div>
             <button
@@ -283,7 +283,7 @@ export const CartDrawer = () => {
                 </div>
                 <h3 className="font-serif text-2xl text-stone-900">Order Confirmed</h3>
                 <p className="text-xs text-stone-600 leading-relaxed max-w-xs">
-                  Thank you, <span className="font-semibold text-stone-900">{customerName}</span>! Your UPI payment is verified and our boutique team is preparing your order.
+                  Thank you, <span className="font-semibold text-stone-900">{customerName}</span>! Your UPI payment is verified and our atelier team is preparing your order.
                 </p>
                 <div className="bg-stone-50 p-4 border border-stone-200 text-left w-full text-xs text-stone-700 space-y-1.5 rounded">
                   <div className="flex justify-between font-semibold">
@@ -502,7 +502,7 @@ export const CartDrawer = () => {
                   <div className="flex justify-between text-amber-800 font-medium">
                     <span className="flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-amber-600" />
-                      Boutique Discount Savings
+                      Atelier Discount Savings
                     </span>
                     <span>-₹{cartSavings.toLocaleString('en-IN')}</span>
                   </div>

@@ -378,7 +378,7 @@ def seed_database(db: Session):
             ),
             Coupon(
                 code="FIRSTORDER",
-                description="Flat ₹500 OFF on your first boutique purchase",
+                description="Flat ₹500 OFF on your first atelier purchase",
                 discount_type="flat",
                 discount_value=500.0,
                 min_order_amount=1500.0,

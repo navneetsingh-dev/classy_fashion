@@ -418,7 +418,7 @@ export const AdminDashboard = () => {
                       const clientWaNumber = formatIndianPhoneForWa(order.customer_phone);
                       const clientWaMessage = encodeURIComponent(
                         [
-                          `Namaste ${order.customer_name}, update from Classy Fashion Boutique regarding Order #${shortId}:`,
+                          `Namaste ${order.customer_name}, update from VoidWings Atelier regarding Order #${shortId}:`,
                           `• Status: ${order.status}`,
                           `• Items: ${itemsSummary}`,
                           `• Total: ₹${Number(order.total_amount).toLocaleString('en-IN')}`,

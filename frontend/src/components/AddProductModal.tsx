@@ -70,7 +70,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({ isOpen, onClos
         fabric: fabric.trim() || 'Premium Tailored Fabric',
         description:
           description.trim() ||
-          'Handcrafted boutique piece tailored for comfort and everyday wear.',
+          'Handcrafted atelier piece tailored for comfort and everyday wear.',
         imageUrl: imageUrl.trim(),
         inStock: sizes.some((s) => s.stockQty > 0),
       });
@@ -89,7 +89,7 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({ isOpen, onClos
         <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
           <div className="flex items-center gap-2">
             <Plus className="w-4 h-4 text-stone-800" />
-            <h3 className="font-serif text-lg font-medium text-stone-900">Add New Boutique Piece</h3>
+            <h3 className="font-serif text-lg font-medium text-stone-900">Add New Atelier Piece</h3>
           </div>
           <button
             type="button"

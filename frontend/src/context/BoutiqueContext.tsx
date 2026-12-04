@@ -64,7 +64,7 @@ const mapDbProduct = (row: DbProduct): Product => {
     discountPercentage: row.discount_percentage ?? 0,
     category: row.category,
     imageUrl: row.image_url,
-    description: `${row.category} handcrafted piece from our boutique collection.`,
+    description: `${row.category} handcrafted piece from our atelier collection.`,
     fabric: 'Premium Tailored Weave',
     inStock: row.in_stock,
     variants,
@@ -97,7 +97,7 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>([
     {
       id: 'init-1',
-      message: 'Connected to live boutique cloud database.',
+      message: 'Connected to live atelier cloud database.',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       type: 'system',
     },
@@ -371,8 +371,8 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
 
-      setActiveSaleNotice(`${clampedDiscount}% Storewide Boutique Sale Active`);
-      addLog(`Applied Storewide ${clampedDiscount}% Off Sale across entire boutique`, 'storewide');
+      setActiveSaleNotice(`${clampedDiscount}% Storewide Atelier Sale Active`);
+      addLog(`Applied Storewide ${clampedDiscount}% Off Sale across entire atelier`, 'storewide');
       showToast(`Storewide ${clampedDiscount}% Off Sale applied live!`, 'sale');
     },
     [addLog, showToast]
@@ -518,7 +518,7 @@ export const BoutiqueProvider = ({ children }: { children: ReactNode }) => {
 
       setRawCart((prev) => prev.filter((item) => item.productId !== id));
       addLog(`Removed "${prod ? prod.name : id}" from catalog`, 'product');
-      showToast('Product removed from boutique catalog', 'info');
+      showToast('Product removed from atelier catalog', 'info');
     },
     [products, addLog, showToast]
   );
